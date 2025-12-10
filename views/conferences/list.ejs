@@ -1,0 +1,72 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="max-w-7xl mx-auto py-10 px-4">
+    
+    <!-- Page Header -->
+    <div class="flex flex-col md:flex-row justify-between items-center mb-8 gap-4">
+        <div>
+            <h1 class="text-3xl font-bold text-gray-900"><%= viewTitle %></h1>
+            <p class="text-gray-600 mt-1">Select an event to submit research or manage your role.</p>
+        </div>
+        
+        <% if(typeof showCreateButton !== 'undefined' && showCreateButton) { %>
+            <a href="/conferences/new" class="text-primary font-medium hover:underline flex items-center bg-blue-50 px-5 py-2.5 rounded-lg border border-blue-100 hover:bg-blue-100 transition">
+                <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v3m0 0v3m0-3h3m-3 0H9m12 0a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                Host New Conference
+            </a>
+        <% } %>
+    </div>
+
+    <!-- Conference Grid -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% if(conferences.length === 0) { %>
+            <div class="col-span-3 text-center py-20 bg-white rounded-xl border border-gray-200 border-dashed">
+                <svg class="w-16 h-16 mx-auto text-gray-300 mb-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 21V5a2 2 0 00-2-2H7a2 2 0 00-2 2v16m14 0h2m-2 0h-5m-9 0H3m2 0h5M9 7h1m-1 4h1m4-4h1m-1 4h1m-5 10v-5a1 1 0 011-1h2a1 1 0 011 1v5m-4 0h4"></path></svg>
+                <h3 class="text-lg font-medium text-gray-900">No active conferences found</h3>
+                <p class="text-gray-500">Be the first to host one!</p>
+            </div>
+        <% } else { %>
+            <% conferences.forEach(conf => { %>
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition flex flex-col h-full group">
+                    <div class="p-6 flex-grow">
+                        <div class="flex justify-between items-start mb-2">
+                            <h2 class="text-xl font-bold text-gray-900 leading-tight group-hover:text-primary transition"><%= conf.title %></h2>
+                        </div>
+                        
+                        <div class="flex items-center text-sm text-gray-500 mb-4">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <%= new Date(conf.startDate).toDateString() %>
+                        </div>
+                        
+                        <p class="text-gray-500 text-sm line-clamp-3 mb-4"><%= conf.description %></p>
+                        
+                        <!-- Tracks Chips -->
+                        <div class="flex flex-wrap gap-1.5">
+                            <% if(conf.tracks && conf.tracks.length > 0) { %>
+                                <% conf.tracks.slice(0, 3).forEach(t => { %>
+                                    <span class="px-2 py-1 bg-gray-100 text-gray-600 text-[10px] uppercase font-bold rounded tracking-wide border border-gray-200"><%= t %></span>
+                                <% }) %>
+                                <% if(conf.tracks.length > 3) { %> <span class="text-xs text-gray-400 self-center ml-1 font-medium">+<%= conf.tracks.length - 3 %> more</span> <% } %>
+                            <% } %>
+                        </div>
+                    </div>
+                    
+                    <!-- Action Area -->
+                    <div class="bg-gray-50 p-4 border-t border-gray-200">
+                        <div class="grid grid-cols-2 gap-3">
+                            <!-- Author Button -->
+                            <a href="/conferences/<%= conf._id %>/papers" class="flex justify-center items-center bg-white border border-gray-300 text-gray-700 py-2 rounded-lg text-sm font-medium hover:bg-gray-100 transition shadow-sm">
+                                Submit Paper
+                            </a>
+                            
+                            <!-- Chair Button -->
+                            <a href="/conferences/<%= conf._id %>/dashboard" class="flex justify-center items-center bg-primary text-white py-2 rounded-lg text-sm font-medium hover:bg-blue-700 transition shadow-sm">
+                                Chair Console
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        <% } %>
+    </div>
+</div>

@@ -1,0 +1,143 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="max-w-full mx-auto py-8 px-4">
+    
+    <div class="flex flex-col md:flex-row justify-between items-center mb-6 gap-4">
+        <div>
+            <h1 class="text-2xl font-bold text-gray-900">Registration Data</h1>
+            <p class="text-gray-500">Manage participants and payment records.</p>
+        </div>
+        <div class="flex gap-2">
+            <a href="/conferences/<%= conference._id %>/dashboard" class="px-4 py-2 border rounded-lg text-gray-600 hover:bg-gray-50">Back</a>
+            <a href="/conferences/<%= conference._id %>/registrations/export" class="bg-green-600 text-white px-4 py-2 rounded-lg hover:bg-green-700 flex items-center">
+                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path></svg>
+                Export Excel
+            </a>
+        </div>
+    </div>
+
+    <!-- Stats -->
+    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-6">
+        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+            <div class="text-gray-500 text-xs uppercase font-bold">Total Papers</div>
+            <div class="text-2xl font-bold text-gray-900"><%= registrations.length %></div>
+        </div>
+        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+            <div class="text-gray-500 text-xs uppercase font-bold">Online</div>
+            <div class="text-2xl font-bold text-blue-600"><%= registrations.filter(r => r.mode === 'Online').length %></div>
+        </div>
+        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+            <div class="text-gray-500 text-xs uppercase font-bold">Offline</div>
+            <div class="text-2xl font-bold text-purple-600"><%= registrations.filter(r => r.mode === 'Offline').length %></div>
+        </div>
+        <div class="bg-white p-4 rounded-lg shadow-sm border border-gray-100">
+            <div class="text-gray-500 text-xs uppercase font-bold">Revenue</div>
+            <div class="text-2xl font-bold text-green-600">₹<%= registrations.reduce((acc, r) => acc + (r.amount || 0), 0).toLocaleString() %></div>
+        </div>
+    </div>
+
+    <!-- Table -->
+    <div class="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
+        
+        <!-- Advanced Filter Bar -->
+        <div class="p-4 border-b border-gray-200 flex flex-col md:flex-row gap-4">
+            <div class="relative flex-grow">
+                <input type="text" id="searchInput" placeholder="Search ID, Title, Author, Email..." class="w-full pl-10 pr-4 py-2 border rounded-lg focus:ring-primary focus:border-primary">
+                <svg class="w-5 h-5 text-gray-400 absolute left-3 top-2.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path></svg>
+            </div>
+            <select id="modeFilter" class="border rounded-lg px-4 py-2">
+                <option value="all">All Modes</option>
+                <option value="Online">Online</option>
+                <option value="Offline">Offline</option>
+            </select>
+        </div>
+
+        <div class="overflow-x-auto">
+            <table class="min-w-full divide-y divide-gray-200">
+                <thead class="bg-gray-50">
+                    <tr>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Paper Info</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Author Details</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Payment & Transaction ID</th>
+                        <th class="px-6 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider">Category</th>
+                    </tr>
+                </thead>
+                <tbody class="bg-white divide-y divide-gray-200" id="regTable">
+                    <% registrations.forEach(reg => { %>
+                        <tr class="hover:bg-gray-50 transition reg-row" data-mode="<%= reg.mode %>">
+                            <!-- Paper Info -->
+                            <td class="px-6 py-4">
+                                <span class="inline-flex items-center px-2 py-0.5 rounded text-xs font-medium bg-gray-100 text-gray-800 mb-1">
+                                    ID: <span class="paper-id"><%= reg.paperId || 'N/A' %></span>
+                                </span>
+                                <div class="text-sm font-bold text-gray-900 paper-title"><%= reg.paperTitle || 'No Title' %></div>
+                            </td>
+
+                            <!-- Author Info -->
+                            <td class="px-6 py-4">
+                                <div class="text-sm font-medium text-gray-900 author-name"><%= reg.name %></div>
+                                <% if(reg.coAuthors) { %>
+                                    <div class="text-xs text-gray-500 truncate max-w-xs" title="<%= reg.coAuthors %>">Co: <%= reg.coAuthors %></div>
+                                <% } %>
+                                <div class="text-xs text-blue-600 email"><%= reg.email %></div>
+                                <div class="text-xs text-gray-500"><%= reg.university %></div>
+                            </td>
+
+                            <!-- Payment Info (Full ID) -->
+                            <td class="px-6 py-4">
+                                <div class="text-sm text-green-600 font-bold">₹<%= reg.amount %></div>
+                                <div class="text-xs text-gray-600 font-mono bg-gray-50 p-1 rounded border mt-1 select-all break-all payment-id">
+                                    <%= reg.razorpayPaymentId || 'N/A' %>
+                                </div>
+                                <div class="text-xs text-gray-400 mt-1"><%= reg.registrationDate ? reg.registrationDate.toLocaleDateString() : '' %></div>
+                            </td>
+
+                            <!-- Category -->
+                            <td class="px-6 py-4 whitespace-nowrap">
+                                <span class="px-2 inline-flex text-xs leading-5 font-semibold rounded-full bg-blue-100 text-blue-800">
+                                    <%= reg.category %>
+                                </span>
+                                <div class="text-xs text-gray-500 mt-1 font-bold"><%= reg.mode %></div>
+                            </td>
+                        </tr>
+                    <% }) %>
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+
+<script>
+    const searchInput = document.getElementById('searchInput');
+    const modeFilter = document.getElementById('modeFilter');
+    const rows = document.querySelectorAll('.reg-row');
+
+    function filterTable() {
+        const term = searchInput.value.toLowerCase();
+        const mode = modeFilter.value;
+
+        rows.forEach(row => {
+            // Get all text content for searching
+            const paperId = row.querySelector('.paper-id').innerText.toLowerCase();
+            const paperTitle = row.querySelector('.paper-title').innerText.toLowerCase();
+            const author = row.querySelector('.author-name').innerText.toLowerCase();
+            const email = row.querySelector('.email').innerText.toLowerCase();
+            const payId = row.querySelector('.payment-id').innerText.toLowerCase();
+            
+            const rowMode = row.getAttribute('data-mode');
+
+            // Logic
+            const matchesSearch = paperId.includes(term) || paperTitle.includes(term) || author.includes(term) || email.includes(term) || payId.includes(term);
+            const matchesMode = mode === 'all' || rowMode === mode;
+
+            if (matchesSearch && matchesMode) {
+                row.style.display = '';
+            } else {
+                row.style.display = 'none';
+            }
+        });
+    }
+
+    searchInput.addEventListener('keyup', filterTable);
+    modeFilter.addEventListener('change', filterTable);
+</script>

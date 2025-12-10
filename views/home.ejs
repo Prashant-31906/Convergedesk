@@ -1,0 +1,40 @@
+<% layout('layouts/boilerplate') %>
+<link rel="stylesheet" href="/css/output.css">
+<div class="max-w-7xl mx-auto py-10 px-4">
+    <div class="flex justify-between items-center mb-8">
+        <h1 class="text-3xl font-bold text-gray-900">Upcoming Conferences</h1>
+        <% if(currentUser && currentUser.role === 'admin') { %> <!-- Only show if needed -->
+            <a href="/conferences/new" class="bg-primary text-white px-4 py-2 rounded-lg">Create New</a>
+        <% } %>
+    </div>
+
+    <!-- Conference List -->
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <% if(typeof conferences !== 'undefined') { %>
+            <% conferences.forEach(conf => { %>
+                <div class="bg-white rounded-xl shadow-md border border-gray-200 overflow-hidden hover:shadow-lg transition">
+                    <div class="p-6">
+                        <h2 class="text-xl font-bold text-gray-900 mb-2"><%= conf.title %></h2>
+                        <p class="text-gray-500 text-sm mb-4 line-clamp-3"><%= conf.description %></p>
+                        <div class="flex items-center text-sm text-gray-500 mb-6">
+                            <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z"></path></svg>
+                            <%= new Date(conf.startDate).toDateString() %>
+                        </div>
+                        
+                        <div class="flex gap-2">
+                            <!-- For Public -->
+                            <a href="/conferences/<%= conf._id %>/register/public" class="flex-1 bg-green-50 text-green-700 text-center py-2 rounded-lg text-sm font-medium hover:bg-green-100 border border-green-200">
+                                Register
+                            </a>
+                            
+                            <!-- For Authors/Organizers -->
+                            <a href="/conferences/<%= conf._id %>/dashboard" class="flex-1 bg-primary text-white text-center py-2 rounded-lg text-sm font-medium hover:bg-blue-700">
+                                Dashboard
+                            </a>
+                        </div>
+                    </div>
+                </div>
+            <% }) %>
+        <% } %>
+    </div>
+</div>

@@ -1,0 +1,82 @@
+<% layout('layouts/boilerplate') %>
+
+<div class="max-w-3xl mx-auto py-10 px-4">
+    
+    <div class="mb-8">
+        <a href="/conferences/<%= conference._id %>/papers" class="text-gray-500 hover:text-gray-900 mb-4 inline-flex items-center text-sm font-medium transition">
+            <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18"></path></svg>
+            Back to Author Console
+        </a>
+        <h1 class="text-3xl font-bold text-gray-900">Submit New Paper</h1>
+        <p class="text-gray-600 mt-1">Conference: <span class="font-semibold text-primary"><%= conference.title %></span></p>
+    </div>
+
+    <div class="bg-white p-8 rounded-xl shadow-lg border border-gray-100">
+        <form action="/conferences/<%= conference._id %>/papers/submit" method="POST" enctype="multipart/form-data" class="space-y-6">
+            
+            <!-- Dynamic Tracks Dropdown -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Select Track / Topic *</label>
+                <select name="track" required class="w-full rounded-md border-gray-300 shadow-sm p-3 border bg-white focus:ring-primary focus:border-primary">
+                    <option value="" disabled selected>-- Choose the most relevant track --</option>
+                    <% if(conference.tracks && conference.tracks.length > 0) { %>
+                        <% conference.tracks.forEach(t => { %>
+                            <option value="<%= t %>"><%= t %></option>
+                        <% }) %>
+                    <% } else { %>
+                        <option value="General">General</option>
+                    <% } %>
+                </select>
+                <p class="text-xs text-gray-500 mt-1">Selecting the correct track helps in faster review assignment.</p>
+            </div>
+
+            <!-- Title -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Paper Title *</label>
+                <input type="text" name="title" required class="w-full rounded-md border-gray-300 shadow-sm p-3 border focus:ring-primary focus:border-primary" placeholder="Enter full paper title">
+            </div>
+
+            <!-- Abstract -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Abstract *</label>
+                <textarea name="abstract" rows="6" required class="w-full rounded-md border-gray-300 shadow-sm p-3 border focus:ring-primary focus:border-primary" placeholder="Paste your abstract here (Max 500 words)..."></textarea>
+                <p class="text-xs text-gray-500 mt-1">Our AI will analyze this abstract for reviewer matching.</p>
+            </div>
+
+            <!-- Co-Authors -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Co-Authors</label>
+                <input type="text" name="coAuthors" placeholder="Name <email>, Name <email>" class="w-full rounded-md border-gray-300 shadow-sm p-3 border focus:ring-primary focus:border-primary">
+                <p class="text-xs text-gray-500 mt-1">Optional. Separate multiple authors with commas.</p>
+            </div>
+
+            <!-- File Upload -->
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-1">Upload Manuscript (PDF) *</label>
+                <div class="mt-1 flex justify-center px-6 pt-5 pb-6 border-2 border-gray-300 border-dashed rounded-md hover:bg-gray-50 transition relative group cursor-pointer">
+                    <div class="space-y-1 text-center">
+                        <svg class="mx-auto h-12 w-12 text-gray-400 group-hover:text-primary transition" stroke="currentColor" fill="none" viewBox="0 0 48 48" aria-hidden="true">
+                            <path d="M28 8H12a4 4 0 00-4 4v20m32-12v8m0 0v8a4 4 0 01-4 4H12a4 4 0 01-4-4v-4m32-4l-3.172-3.172a4 4 0 00-5.656 0L28 28M8 32l9.172-9.172a4 4 0 015.656 0L28 28m0 0l4 4m4-24h8m-4-4v8m-12 4h.02" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                        </svg>
+                        <div class="flex text-sm text-gray-600 justify-center">
+                            <span class="relative cursor-pointer bg-white rounded-md font-medium text-primary hover:text-blue-500 focus-within:outline-none focus-within:ring-2 focus-within:ring-offset-2 focus-within:ring-primary">
+                                <span>Upload a file</span>
+                            </span>
+                            <p class="pl-1">or drag and drop</p>
+                        </div>
+                        <p class="text-xs text-gray-500">PDF up to 10MB</p>
+                    </div>
+                    <input type="file" name="paperPdf" class="absolute inset-0 w-full h-full opacity-0 cursor-pointer" multiple required accept="application/pdf">
+                </div>
+            </div>
+
+            <div class="pt-4 border-t border-gray-100">
+                <button type="submit" class="w-full bg-primary text-white py-3.5 rounded-lg font-bold hover:bg-blue-700 shadow-lg transition transform active:scale-95 flex justify-center items-center">
+                    <svg class="w-5 h-5 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                    Confirm Submission
+                </button>
+            </div>
+
+        </form>
+    </div>
+</div>
